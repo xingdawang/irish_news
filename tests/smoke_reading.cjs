@@ -8,6 +8,7 @@ const key = 'irelandNewsReadEditionsV1';
 const output = process.env.IRELAND_NEWS_SCREENSHOT_DIR || 'outputs';
 
 async function badge(page, seen) {
+  assert.equal(await page.locator('.read-toggle').count(), 1);
   await page.waitForFunction(seen => [...document.querySelectorAll('.read-badge')]
     .every(el => el.textContent === (seen ? '✓ 已读' : '● 未读')), seen);
 }
@@ -25,8 +26,8 @@ async function badge(page, seen) {
     const [latest, middle, oldest] = editions;
     await badge(page, false);
     assert.equal(await page.locator('.pager').count(), 2);
-    assert.equal(await page.locator('.pager-top .left').getAttribute('href'), '/edition/' + middle.slug);
-    assert.equal(await page.locator('.pager-top .right').getAttribute('aria-disabled'), 'true');
+    assert.equal(await page.locator('.pager-top .right').getAttribute('href'), '/edition/' + middle.slug);
+    assert.equal(await page.locator('.pager-top .left').getAttribute('aria-disabled'), 'true');
 
     fs.mkdirSync(output, { recursive: true });
     for (const width of [1440, 1100, 821, 820, 601, 600, 390, 320]) {
@@ -81,17 +82,17 @@ async function badge(page, seen) {
     await archive.locator(`[data-slug="${middle.slug}"]`).click();
     await badge(archive, false);
     for (const position of ['top', 'bottom']) {
-      assert.equal(await archive.locator(`.pager-${position} .left`).getAttribute('href'), '/edition/' + oldest.slug);
-      assert.equal(await archive.locator(`.pager-${position} .right`).getAttribute('href'), '/edition/' + latest.slug);
+      assert.equal(await archive.locator(`.pager-${position} .right`).getAttribute('href'), '/edition/' + oldest.slug);
+      assert.equal(await archive.locator(`.pager-${position} .left`).getAttribute('href'), '/edition/' + latest.slug);
     }
     await archive.locator('.read-toggle').first().click();
     await badge(archive, true);
     await archive.goBack();
     assert.equal(await archive.locator(`[data-slug="${middle.slug}"] .unread-label`).textContent(), '已读');
     await archive.goto(base + '/edition/' + middle.slug);
-    await archive.locator('.pager-bottom .left').click();
-    assert.ok(archive.url().endsWith('/edition/' + oldest.slug));
     await archive.locator('.pager-bottom .right').click();
+    assert.ok(archive.url().endsWith('/edition/' + oldest.slug));
+    await archive.locator('.pager-bottom .left').click();
     assert.ok(archive.url().endsWith('/edition/' + middle.slug));
     await archive.setViewportSize({ width: 390, height: 844 });
     await archive.locator('.pager-bottom').scrollIntoViewIfNeeded();

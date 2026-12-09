@@ -46,7 +46,7 @@ class PresentationTests(unittest.TestCase):
         page = app.edition(self.editions[1]["slug"])
         self.assertEqual(page.count('href="/edition/2026-10-16-0000"'), 2)
         self.assertEqual(page.count('href="/edition/2026-10-16-1200"'), 2)
-        self.assertEqual(page.count('← 更早一期'), 4)  # Visible label plus accessible name.
+        self.assertEqual(page.count('更早一期 →'), 4)  # Visible label plus accessible name.
         self.assertIn('2026-10-16 00:00</time>', page)
         self.assertIn('2026-10-16 12:00</time>', page)
         self.assertLess(page.index('pager-top'), page.index('<article'))
@@ -85,11 +85,17 @@ class PresentationTests(unittest.TestCase):
         self.assertNotIn('<img', markup)
         self.assertIn(html.escape('<img src=x onerror="alert(1)">'), markup)
 
+    def test_full_editions_show_only_the_top_reading_status(self):
+        for page in (app.home(), app.edition(self.editions[1]["slug"])):
+            self.assertEqual(page.count('class="reading-status"'), 1)
+            self.assertLess(page.index('class="reading-status"'), page.index('<article'))
+            self.assertGreater(page.index('data-reading-end="'), page.index('</article>'))
+
     def test_category_filter_does_not_auto_complete_whole_edition(self):
         self.assertIn('data-reading-end="2026-10-16-1200"', app.home())
         filtered = app.home(category="other")
         self.assertNotIn('data-reading-end=', filtered)
-        self.assertEqual(filtered.count('data-auto-read="false"'), 2)
+        self.assertEqual(filtered.count('data-auto-read="false"'), 1)
         self.assertIn('可手动标记本期阅读状态', filtered)
 
 

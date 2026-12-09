@@ -256,21 +256,21 @@ def cards(rows):
 
 def edition_pager(older,newer,position):
     def neighbor(ed,direction):
-        is_older=direction=="left"
-        label="← 更早一期" if is_older else "更新一期 →"
+        is_older=direction=="right"
+        label="更早一期 →" if is_older else "← 更新一期"
         if not ed:
             text="已是最早一期" if is_older else "已是最新一期"
             return f'<span class="pager-link {direction} disabled" aria-disabled="true">{text}</span>'
         date=f'{edition_date(ed)} {edition_time(ed)}'
         return f'<a class="pager-link {direction}" href="/edition/{esc(ed.get("slug"))}" aria-label="{label}：{esc(date)}"><span class="pager-label">{label}</span><time datetime="{esc(ed.get("scheduled_at"))}">{esc(date)}</time></a>'
-    return f'<nav class="pager pager-{position}" aria-label="期刊导航（{"顶部" if position=="top" else "底部"}）">{neighbor(older,"left")}<a class="pager-link center" href="/archive">全部历史</a>{neighbor(newer,"right")}</nav>'
+    return f'<nav class="pager pager-{position}" aria-label="期刊导航（{"顶部" if position=="top" else "底部"}）">{neighbor(newer,"left")}<a class="pager-link center" href="/archive">全部历史</a>{neighbor(older,"right")}</nav>'
 
 def reading_status(slug,auto=True):
     hint="读到文末自动标为已读" if auto else "可手动标记本期阅读状态"
     return f'<div class="reading-status" data-reading-slug="{esc(slug)}" data-auto-read="{str(auto).lower()}"><span class="read-badge" role="status">阅读状态…</span><span class="read-hint">{hint}</span><button type="button" class="read-toggle" disabled>标为已读</button><noscript>启用 JavaScript 后可保存阅读标记。</noscript></div>'
 
 def reading_end(slug):
-    return f'<div class="reading-end"><p data-reading-end="{esc(slug)}">— 本期新闻到此结束 —</p>{reading_status(slug)}</div>'
+    return f'<div class="reading-end"><p data-reading-end="{esc(slug)}">— 本期新闻到此结束 —</p></div>'
 
 def archive_keep(ed,window):
     if window=="all": return True
@@ -387,7 +387,7 @@ def home(category:str|None=None):
     info=f'<div class="edition">最新一期：{esc(edition_title(latest))} · {latest.get("item_count",0)} 条</div>'
     # Reading a single category does not mean the entire edition has been read.
     filtered=category in {"housing","tech","other"}
-    ending=reading_status(latest.get("slug"),auto=False) if filtered else reading_end(latest.get("slug"))
+    ending="" if filtered else reading_end(latest.get("slug"))
     return layout(status_html(latest)+edition_pager(previous,None,"top")+nav+info+reading_status(latest.get("slug"),auto=not filtered)+cards(rows)+ending+edition_pager(previous,None,"bottom"),active="latest")
 
 @app.get("/archive",response_class=HTMLResponse)
